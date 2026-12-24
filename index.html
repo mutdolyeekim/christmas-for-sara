@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112b3a"><title>A Little Christmas Adventure</title>
+<style>
+:root{color-scheme:dark;--ink:#fcf5df;--muted:#bdd2d2;--gold:#fbd88d;--red:#d94b54;--border:#52757b;--deep:#102b39}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:ui-monospace,"Courier New",monospace;color:var(--ink);background:#0b202d}body{display:flex;align-items:center;justify-content:center;padding:clamp(10px,3vw,30px);background:radial-gradient(ellipse at 50% 5%,#254c53 0%,#142f3d 48%,#0b202d 100%);min-height:100dvh}
+.game{width:min(100%,840px);display:grid;gap:13px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,p{margin:0}h1{font-size:clamp(14px,3vw,23px);letter-spacing:-1px} .brand{display:flex;align-items:center;gap:10px}.brand-star{font-size:27px;color:var(--gold)}.date{font-size:11px;color:var(--muted);letter-spacing:1px}.counter{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:9px 12px;background:#142e3c;border:1px solid #52757b;border-radius:9px;font-size:14px;color:var(--gold)}
+.stage{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:800/500;border:2px solid #557d82;border-radius:16px;background:#153444;box-shadow:0 12px 40px #00121e70,0 0 0 5px #142b37}
+canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:none;outline:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#071c28a3;backdrop-filter:blur(3px);z-index:2}
+.panel{width:min(100%,460px);max-height:100%;overflow:auto;background:#132f3bf5;border:1px solid #8caaa3;border-radius:14px;padding:clamp(14px,4vw,30px);box-shadow:0 8px 30px #0007;text-align:center}
+.panel .icon{font-size:36px;line-height:1.2;margin-bottom:5px}.panel h2{font-family:Georgia,serif;font-weight:normal;font-size:clamp(24px,5.5vw,42px);line-height:1.04;color:#fff0d3;margin-bottom:10px}.panel p{font-size:clamp(12px,2.5vw,15px);line-height:1.55;color:#d4e1e3;margin:8px 0}.panel p.signature{color:var(--gold);font-style:italic}.panel .small{font-size:11px;color:var(--muted)}
+button{font:inherit;cursor:pointer;color:var(--ink);touch-action:manipulation;border:1px solid var(--border);background:#234755;border-radius:9px;min-height:43px;padding:10px 14px}button:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.primary{margin:10px auto 0;display:block;background:#d74b55;border:1px solid #ff9297;box-shadow:0 3px 0 #8a2c39;font-weight:bold;padding:12px 22px;text-transform:uppercase;letter-spacing:.5px}
+[hidden]{display:none!important}.toast{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 15px;text-align:center;border:1px solid #e4c685;background:#112b39f2;color:var(--gold);font-size:clamp(10px,2.5vw,14px);border-radius:8px;pointer-events:none;z-index:1}.below{display:flex;align-items:center;justify-content:space-between;gap:12px}.instructions{color:var(--muted);font-size:13px;line-height:1.65;max-width:400px}.instructions strong{color:var(--ink)}.controls{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,42px);gap:4px;flex-shrink:0}.controls button{padding:0;font-size:22px;background:#1c3e4c;line-height:1;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none}.controls button.down{background:#375c68;color:var(--gold)}.up{grid-column:2}.left{grid-column:1;grid-row:2}.downbtn{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.restart{font-size:12px;color:#d1dedc;background:none;min-height:36px;padding:7px 10px}.foot{display:flex;justify-content:space-between;align-items:center;color:#a9c1c2;font-size:11px;letter-spacing:.4px}
+@media(max-width:480px){body{padding:11px;align-items:center}.game{gap:11px}.stage{aspect-ratio:800/640}.stage canvas{object-fit:fill}.panel{padding:13px}.panel .icon{font-size:25px}.panel h2{font-size:26px}.panel p{font-size:12px;line-height:1.35}.panel .primary{padding:8px 14px;font-size:12px;min-height:37px}.controls{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,44px)}.instructions{font-size:11px}.date{font-size:10px}.counter{font-size:12px;padding:8px}.brand{gap:7px}.brand-star{font-size:22px}.foot{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="game">
+<header><div class="brand"><span class="brand-star">✦</span><div><div class="date">DECEMBER 25 · 2026</div><h1>A Little Christmas Adventure</h1></div></div><div class="counter" id="counter" aria-live="polite">🎁 <span id="count">0 / 8</span></div></header>
+<section class="stage" aria-label="Christmas game">
+<canvas id="game" width="800" height="500" tabindex="0" aria-label="Snowy Christmas village. Move your penguin to collect eight gifts."></canvas>
+<div class="toast" id="toast" aria-live="polite" hidden></div>
+<div class="overlay" id="start"><div class="panel"><div class="icon">🎄</div><h2 id="startTitle">A little gift<br>for you.</h2><p>Eight little Christmas presents are waiting in the snow. Collect them all to reveal a rather special message. 😉</p><button class="primary" id="startBtn">Let's play!</button><p class="small">No rush. Just a little Christmas magic.</p></div></div>
+<div class="overlay" id="ending" hidden><div class="panel"><div class="icon">✦ 🎁 ✦</div><h2 id="endingTitle">Merry Christmas!</h2><p id="endingMessage"></p><p class="signature" id="signature"></p><button class="primary" id="again">Play again</button></div></div>
+</section>
+<div class="below"><p class="instructions"><strong>Find all 8 presents.</strong><br>Use WASD or arrow keys, tap a snowy spot, or use the buttons.</p><div class="controls" role="group" aria-label="Movement controls"><button class="up" data-dir="up" aria-label="Move up">↑</button><button class="left" data-dir="left" aria-label="Move left">←</button><button class="downbtn" data-dir="down" aria-label="Move down">↓</button><button class="right" data-dir="right" aria-label="Move right">→</button></div></div>
+<div class="foot"><span>Made with a little code &amp; a tiny crush. ♡</span><button class="restart" id="reset">↻ Restart</button></div>
+</main>
+<script id="gift-config" type="application/json">{"recipient": "Sara", "sender": "DongGyu", "message": "Okay, confession time: I think you're really cute. 😘 I could've just sent you a Christmas text, but I made you a whole game instead! If Santa asks what I want for Christmas, I'd say a coffee date with you. 😉"}</script>
+<script>
+'use strict';
+const config=JSON.parse(document.getElementById('gift-config').textContent);
+if(config.recipient)document.getElementById('startTitle').textContent='A little gift for '+config.recipient+'.';
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+const W=800,H=500, start=document.getElementById('start'), ending=document.getElementById('ending'), toast=document.getElementById('toast');
+const colors=['#d84b5a','#3c876c','#dd9a4b','#97569d','#397f9c','#cb557e','#537b5e','#d9574b'];
+const gifts=[[156,174],[320,132],[627,151],[713,256],[567,345],[401,422],[228,347],[78,279]];
+const wishes=["Your first gift: a little smile from me. ✨", "Santa checked his list twice. You're definitely on the cute list.", "You're making even the snowflakes jealous. ❄️", "Is this how programmers flirt? Asking for a friend. 😉", "If being cute were a bug, I'd never fix it.", "I hope you're smiling right now. That's the whole point. ❤️", "One more gift... and one tiny confession.", "Achievement unlocked: stole a programmer's heart. 💘"];
+const state={mode:'start',x:400,y:270,face:1,time:0,last:0,walk:0,collected:[],target:null,keys:new Set(),particles:[],toastUntil:0,finishAt:0};
+const keyMap={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const ellipse=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+function star(x,y,r,c){rect(x-r,y-1,2*r,2,c);rect(x-1,y-r,2,2*r,c);rect(x-1,y-1,3,3,'#fff1c5')}
+function tree(x,y,s=1,decorated=false){
+ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(s,s);
+ellipse(0,6,26,8,'#91aeb5');rect(-4,-22,8,34,'#685244');
+for(let i=0;i<3;i++){let yy=-65+i*17, w=16+i*10;poly([[0,yy],[w,yy+30],[w-9,yy+30],[w+5,yy+40],[-w-5,yy+40],[-w+9,yy+30],[-w,yy+30]],i===0?'#3f817a':i===1?'#2d6a64':'#235753');poly([[0,yy],[-w,yy+30],[-w+7,yy+30],[-w-1,yy+36],[0,yy+22],[w+3,yy+36],[w,yy+26]],'#d8e9e3')}
+if(decorated){star(0,-66,7,'#f5d67f');[-1,1].forEach(side=>{for(let i=0;i<3;i++){rect(side*(7+i*7)-2,-45+i*16,4,4,i%2?'#f5cb6c':'#e85f68')}})}
+ctx.restore()}
+function house(x,y,w,h,roof,body){
+ellipse(x+w/2,y+h+2,w*.65,9,'#829da6');rect(x,y,w,h,body);rect(x+3,y+5,w-6,h-10,'#c39b79');rect(x+7,y+8,16,18,'#5c4750');rect(x+9,y+10,12,14,'#ffdc89');rect(x+14,y+10,2,14,'#b97753');rect(x+9,y+16,12,2,'#b97753');rect(x+w-24,y+8,16,18,'#5c4750');rect(x+w-22,y+10,12,14,'#ffdc89');rect(x+w-17,y+10,2,14,'#b97753');rect(x+w-22,y+16,12,2,'#b97753');rect(x+w/2-8,y+15,16,h-15,'#655059');rect(x+w/2+4,y+32,2,2,'#f7d18b');poly([[x-9,y+1],[x+w/2,y-34],[x+w+9,y+1]],roof);poly([[x-9,y],[x+w/2,y-39],[x+w+9,y],[x+w+2,y+3],[x+w/2,y-29],[x-2,y+3]],'#edf6ef');rect(x+w-19,y-27,8,15,'#855a59');rect(x+w-21,y-30,12,4,'#f3f5e9');}
+function lamp(x,y){ellipse(x,y+3,10,4,'#abbdc1');rect(x-2,y-36,4,39,'#485d64');rect(x-7,y-43,14,14,'#4a6268');rect(x-5,y-41,10,10,'#ffe2a0');rect(x-9,y-45,18,3,'#d7e5df');rect(x-6,y-47,12,2,'#e9efe4');}
+function gift(x,y,i){let dy=Math.sin(state.time*3+i)*2;ellipse(x,y+5,18,5,'#9db7bd');ctx.save();ctx.translate(x,Math.round(y+dy));rect(-14,-16,28,24,colors[i]);rect(-14,3,28,5,'#6d5862');rect(-16,-19,32,8,colors[i]);rect(-16,-19,32,2,'#f3dbc6');rect(-3,-19,6,27,'#ffe197');rect(-15,-9,30,4,'#ffe197');rect(-10,-24,8,4,'#f9d78a');rect(2,-24,8,4,'#f9d78a');rect(-2,-19,4,3,'#fff2be');if(Math.sin(state.time*3+i)>.45)star(20,-24,4,'#fff1bb');ctx.restore()}
+function penguin(x,y,face){let step=Math.sin(state.walk*12)*3, bob=state.walk?Math.sin(state.walk*12)*.9:0;ctx.save();ctx.translate(Math.round(x),Math.round(y+bob));ctx.scale(face,1);ellipse(0,5,18,6,'#809fa8');rect(-13,-26,26,26,'#233b48');rect(-18,-21,36,17,'#233b48');rect(-11,-32,22,7,'#233b48');rect(-6,-35,12,4,'#233b48');rect(-11,-25,23,22,'#faf0df');rect(-7,-29,15,5,'#faf0df');rect(-12,-17,26,5,'#faf0df');rect(-12,-7,23,4,'#faf0df');rect(-17,-15,4,9,'#385968');rect(13,-15,4,9,'#385968');rect(-6,-24,3,4,'#182f38');rect(6,-24,3,4,'#182f38');rect(1,-20,7,4,'#f5b765');rect(3,-18,3,3,'#d38f4f');rect(-15,-20,4,3,'#ed9d9a');rect(10,-20,4,3,'#ed9d9a');rect(-14,-13,28,5,'#d94d59');rect(8,-9,7,12,'#c63f4d');rect(8,1,7,2,'#fb8290');rect(-12,0,10,5+step*.25,'#edac5f');rect(3,0,10,5-step*.25,'#edac5f');rect(-13,-34,26,5,'#c94351');rect(-7,-43,15,9,'#d95360');rect(-11,-38,22,5,'#d95360');rect(-15,-34,30,5,'#f4ead8');rect(6,-47,7,6,'#fbefdb');ctx.restore()}
+let seed=33;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const snow=Array.from({length:90},()=>({x:rnd()*W,y:rnd()*H,r:rnd()*1.6+.65,s:10+rnd()*24}));
+const patches=Array.from({length:85},()=>[rnd()*W,90+rnd()*410,3+rnd()*9]);
+function draw(){
+rect(0,0,W,H,'#183d4c');let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#183848');grad.addColorStop(.35,'#385d66');grad.addColorStop(1,'#6e929c');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+rect(0,0,W,23,'#153746');ellipse(660,41,25,25,'#e6d2a2');ellipse(668,37,24,24,'#b5b6a2');ellipse(678,28,24,24,'#183848');
+for(let i=0;i<17;i++)star((i*83+24)%W,(i*23+9)%73,1,'#a7c1bb');
+poly([[0,78],[72,29],[136,77],[208,42],[274,82],[370,29],[451,79],[526,46],[612,82],[744,29],[800,78],[800,160],[0,160]],'#365c68');
+poly([[0,94],[72,58],[116,87],[208,62],[278,104],[370,51],[438,101],[530,70],[610,106],[744,57],[800,92],[800,188],[0,188]],'#56838a');
+poly([[0,112],[80,91],[165,103],[235,90],[305,108],[395,89],[465,111],[544,91],[618,113],[712,97],[800,110],[800,500],[0,500]],'#d3e4e0');
+poly([[0,166],[100,131],[180,134],[280,158],[370,148],[478,144],[560,168],[680,136],[800,158],[800,500],[0,500]],'#c1d8d9');
+poly([[0,229],[104,218],[220,250],[382,216],[510,235],[640,211],[800,247],[800,500],[0,500]],'#cbdedf');
+for(const [x,y,r] of patches){if(y>125)rect(x,y,r,2,'#abc7cb')}
+ellipse(400,287,262,125,'#d7e6e3');ellipse(400,287,244,110,'#ddebdf');
+house(38,91,72,48,'#9d5259','#a57d6b');house(117,112,64,42,'#467467','#987868');house(603,87,80,50,'#8a5265','#ba9076');house(698,111,62,43,'#94614f','#a98973');
+for(let i=0;i<9;i++){tree(20+i*96,110+((i*13)%13),.65+(i%3)*.1,i===4)}
+tree(26,227,1.1);tree(774,206,.94);tree(43,427,1.0,true);tree(748,448,1.1,true);tree(120,474,.82);tree(685,484,.75);tree(75,374,.62);tree(728,354,.72);
+lamp(262,190);lamp(537,188);lamp(116,306);lamp(664,304);lamp(310,450);lamp(490,450);
+for(let i=0;i<gifts.length;i++)if(!state.collected.includes(i))gift(...gifts[i],i);
+penguin(state.x,state.y,state.face);
+for(const p of state.particles){ctx.globalAlpha=Math.min(1,p.life*2);rect(p.x,p.y,3,3,p.color);ctx.globalAlpha=1}
+for(const f of snow){let yy=(f.y+state.time*f.s)%H;let xx=(f.x+Math.sin(state.time*.5+f.y)*10+W)%W;rect(xx,yy,f.r,f.r,'#f8fff0aa')}
+if(state.target&&state.mode==='play'){ctx.strokeStyle='#517a7c';ctx.lineWidth=1;ctx.beginPath();ctx.arc(state.target.x,state.target.y,7,0,Math.PI*2);ctx.stroke()}
+}
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+function collect(i){state.collected.push(i);document.getElementById('count').textContent=state.collected.length+' / 8';toast.textContent=wishes[state.collected.length-1];toast.hidden=false;state.toastUntil=state.time+3;
+for(let j=0;j<18;j++){let a=j*Math.PI*2/18;state.particles.push({x:gifts[i][0],y:gifts[i][1]-10,vx:Math.cos(a)*55,vy:Math.sin(a)*55,life:.8,color:j%2?'#fff1b6':'#d9505e'})}
+if(state.collected.length===gifts.length){state.mode='finish';state.finishAt=state.time+1.2;state.target=null;state.keys.clear()}}
+function startGame(){state.mode='play';state.x=400;state.y=270;state.face=1;state.walk=0;state.collected=[];state.target=null;state.keys.clear();state.particles=[];state.finishAt=0;document.getElementById('count').textContent='0 / 8';toast.hidden=true;start.hidden=true;ending.hidden=true;canvas.focus({preventScroll:true})}
+function finish(){state.mode='end';toast.hidden=true;document.getElementById('endingTitle').textContent=config.recipient?'Merry Christmas, '+config.recipient+'!':'Merry Christmas!';document.getElementById('endingMessage').textContent=config.message;document.getElementById('signature').textContent='— '+config.sender+' ❤️';ending.hidden=false;document.getElementById('again').focus({preventScroll:true})}
+function loop(t){let dt=state.last?Math.min((t-state.last)/1000,.06):0;state.last=t;state.time+=dt;
+if(state.mode==='play'){let dx=(state.keys.has('right')?1:0)-(state.keys.has('left')?1:0),dy=(state.keys.has('down')?1:0)-(state.keys.has('up')?1:0);
+if(dx||dy)state.target=null;
+if(state.target){dx=state.target.x-state.x;dy=state.target.y-state.y;if(Math.hypot(dx,dy)<3){state.target=null;dx=dy=0}}
+const len=Math.hypot(dx,dy);if(len){let step=Math.min(155*dt,state.target?len:Infinity);state.x=clamp(state.x+dx/len*step,30,W-30);state.y=clamp(state.y+dy/len*step,132,H-25);if(dx)state.face=dx<0?-1:1;state.walk+=dt}else state.walk=0;
+gifts.forEach(([x,y],i)=>{if(!state.collected.includes(i)&&Math.hypot(state.x-x,state.y-y)<29)collect(i)})}
+if(state.mode==='finish'&&state.time>=state.finishAt)finish();
+state.particles=state.particles.filter(p=>p.life>0);for(const p of state.particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+if(!toast.hidden&&state.time>state.toastUntil)toast.hidden=true;
+draw();requestAnimationFrame(loop)}
+window.addEventListener('keydown',e=>{const key=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(key&&state.mode==='play'){e.preventDefault();state.keys.add(key)}});
+window.addEventListener('keyup',e=>{const key=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(key)state.keys.delete(key)});
+window.addEventListener('blur',()=>{state.keys.clear();document.querySelectorAll('.controls button').forEach(b=>b.classList.remove('down'))});
+canvas.addEventListener('pointerdown',e=>{if(state.mode!=='play')return;const r=canvas.getBoundingClientRect();state.target={x:clamp((e.clientX-r.left)/r.width*W,30,W-30),y:clamp((e.clientY-r.top)/r.height*H,132,H-25)};state.keys.clear()});
+document.querySelectorAll('[data-dir]').forEach(btn=>{const dir=btn.dataset.dir;const release=()=>{state.keys.delete(dir);btn.classList.remove('down')};btn.addEventListener('pointerdown',e=>{if(state.mode!=='play')return;e.preventDefault();btn.setPointerCapture(e.pointerId);state.keys.add(dir);btn.classList.add('down')});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,release));btn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&state.mode==='play'){e.preventDefault();state.keys.add(dir);btn.classList.add('down')}});btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release()});btn.addEventListener('blur',release)});
+document.getElementById('startBtn').addEventListener('click',startGame);document.getElementById('again').addEventListener('click',startGame);document.getElementById('reset').addEventListener('click',startGame);
+requestAnimationFrame(loop);
+</script>
+</body></html>
